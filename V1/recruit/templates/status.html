@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<div class="card"><h2>Check application status</h2>
+<form method="post" class="g"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>Reference number<input name="ref" required></label><label>Mobile number<input name="mobile" required></label>
+<div style="align-self:end"><button class="btn p">Check</button></div></form></div>
+{% if a %}<div class="card"><h2>{{ a.name }} · {{ a.ref }}</h2><p>Status: <span class="b {{ a.status }}">{{ a.status }}</span></p>
+{% if a.remarks %}<p>Remarks: {{ a.remarks }}</p>{% endif %}<p style="color:#667085">Last updated {{ a.updated_at }}</p><p><a class="btn p" href="{{ url_for('pdf', ref=a.ref) }}">Download application form (PDF)</a></p></div>{% endif %}{% endblock %}

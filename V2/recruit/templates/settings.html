@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<div class="card" style="max-width:560px"><h2>Portal settings</h2>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>Organisation name<input name="org_name" required maxlength="150" value="{{ org }}"></label><br>
+<label>Advertisement No.<input name="advt_no" required maxlength="60" value="{{ advt }}"></label>
+<p style="color:#667085;font-size:13px">Shown on the form, PDF and header. New applications are tagged with the Advt. No. active when they are submitted; existing applications keep theirs.</p>
+<button class="btn p">Save</button></form></div>{% endblock %}

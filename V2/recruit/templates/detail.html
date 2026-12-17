@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}{{ a.ref }}{% endblock %}{% block body %}
+<div class="card"><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+{% if docs.photo %}<img class="ph" src="{{ url_for('admin_file', name=docs.photo) }}" alt="">{% endif %}
+<div style="flex:1"><h2 style="font-size:19px">{{ a.name }}</h2><span class="b {{ a.status }}">{{ a.status }}</span> <span style="color:#667085">{{ a.ref }} · {{ a.advt }}</span>
+<dl style="margin-top:12px"><dt>Post code<dd>{{ a.post_code }}<dt>Father/Guardian/Husband<dd>{{ a.guardian }}<dt>Date of birth<dd>{{ a.dob }}<dt>Gender · Category<dd>{{ a.gender }} · {{ a.category }}
+<dt>Marital status<dd>{{ a.marital }}<dt>Mobile · Email<dd>{{ a.mobile }} · {{ a.email }}<dt>Nationality<dd>{{ a.nationality }}</dl></div>
+{% if docs.signature %}<img src="{{ url_for('admin_file', name=docs.signature) }}" style="max-width:140px;max-height:60px" alt="">{% endif %}</div></div>
+<div class="card"><h2>Addresses</h2><dl><dt>Correspondence<dd>{{ c.house }}, {{ c.area }}, {{ c.city }}, {{ c.pin }}, {{ c.state }}
+<dt>Permanent<dd>{{ p.house }}, {{ p.area }}, {{ p.city }}, {{ p.pin }}, {{ p.state }}</dl></div>
+<div class="card tw"><h2>Qualifications</h2><table><tr><th>Level<th>Stream<th>Board/University<th>Year<th>Division<th>%</tr>
+{% for q in quals %}<tr><td>{{ q.q_level }}<td>{{ q.q_stream }}<td>{{ q.q_board }}<td>{{ q.q_year }}<td>{{ q.q_div }}<td>{{ q.q_pct }}</tr>{% endfor %}</table></div>
+{% if exps %}<div class="card tw"><h2>Experience</h2><table><tr><th>Organization<th>Designation<th>From<th>To<th>Salary<th>Work</tr>
+{% for e in exps %}<tr><td>{{ e.e_org }}<td>{{ e.e_desig }}<td>{{ e.e_from }}<td>{{ e.e_to }}<td>{{ e.e_sal }}<td>{{ e.e_work }}</tr>{% endfor %}</table></div>{% endif %}
+<div class="card noprint"><h2>Documents</h2>{% for k,(l,r,i) in DOCS.items() %}{% if docs.get(k) %}{% set fl = docs[k] if docs[k] is not string else [docs[k]] %}{% for fn in fl %}<a class="btn s" target="_blank" href="{{ url_for('admin_file', name=fn) }}">{{ l }}{% if fl|length > 1 %} {{ loop.index }}{% endif %}</a> {% endfor %}{% endif %}{% endfor %}</div>
+<div class="card"><h2>Application fee payment receipt</h2>{% if docs.payment %}{% if docs.payment.endswith('.pdf') %}<a class="btn" target="_blank" href="{{ url_for('admin_file', name=docs.payment) }}">Open receipt (PDF)</a>{% else %}<a target="_blank" href="{{ url_for('admin_file', name=docs.payment) }}"><img src="{{ url_for('admin_file', name=docs.payment) }}" alt="Payment receipt" style="max-width:300px;max-height:360px;border:1px solid var(--bd);border-radius:8px"></a>{% endif %}{% else %}<span style="color:var(--mu)">No receipt uploaded</span>{% endif %}</div>
+<div class="card noprint"><h2>Review</h2><form method="post" action="{{ url_for('set_status', aid=a.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>Remarks<textarea name="remarks" rows="2">{{ a.remarks }}</textarea></label><div class="row" style="margin-top:10px">
+{% for s in STATUSES %}<button class="btn s" name="status" value="{{ s }}">{{ s }}</button>{% endfor %}</div></form>
+<div class="row" style="margin-top:10px"><a class="btn s" href="{{ url_for('pdf', ref=a.ref) }}">Download PDF</a><button class="btn s" onclick="print()">Print</button><a class="btn s" href="{{ url_for('admin') }}">Back</a>
+<form method="post" action="{{ url_for('delete', aid=a.id) }}" onsubmit="return confirm('Delete permanently?')" style="flex:0"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn s d">Delete</button></form></div></div>{% endblock %}

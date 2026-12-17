@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% block title %}Apply · {{ ORG }}{% endblock %}
+{% macro sel(name, opts, f) %}<select name="{{ name }}" required><option value="">Select…</option>{% for x in opts %}<option{% if f.get(name)==x %} selected{% endif %}>{{ x }}</option>{% endfor %}</select>{% endmacro %}
+{% macro addr(p, t, n) %}<div class="card"><h2><span class="n">{{ n }}</span>{{ t }}</h2>
+{% if p == 'p' %}<label class="check"><input type="checkbox" id="same"> Same as correspondence address</label>{% endif %}
+<div class="g">{% for k, l in [('house','House name / number / society'),('area','Place / area / village / town'),('city','City'),('pin','Pincode'),('state','State')] %}
+<label>{{ l }}<input name="{{ p }}_{{ k }}" value="{{ f.get(p ~ '_' ~ k, '') }}"{% if k == 'pin' %} pattern="\d{6}" maxlength="6" inputmode="numeric"{% endif %}></label>{% endfor %}</div></div>{% endmacro %}
+{% macro qrow(q) %}<div class="entry"><button type="button" class="rm" onclick="this.parentNode.remove()">✕ Remove</button><div class="g">
+<label class="req"><span>Qualification</span><select name="q_level" required onchange="syncStream(this)"><option value="">Select…</option>{% for x in ["10th","12th","Diploma","Bachelor's","Master's","Other"] %}<option{% if q.get('q_level')==x %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+<label class="req"><span>Stream / discipline</span><input name="q_stream" required value="{{ q.get('q_stream','') }}"><small class="hint">Not applicable for 10th standard</small></label>
+<label class="req"><span>Board / university / institute</span><input name="q_board" required value="{{ q.get('q_board','') }}"></label>
+<label class="req"><span>Passing year</span><input name="q_year" required pattern="\d{4}" maxlength="4" inputmode="numeric" placeholder="e.g. 2020" value="{{ q.get('q_year','') }}"></label>
+<label><span>Division</span><input name="q_div" placeholder="e.g. First" value="{{ q.get('q_div','') }}"></label>
+<label class="req"><span>Percentage of marks</span><input name="q_pct" required placeholder="e.g. 60.76" value="{{ q.get('q_pct','') }}"></label></div></div>{% endmacro %}
+{% macro erow(e) %}<div class="entry"><button type="button" class="rm" onclick="this.parentNode.remove()">✕ Remove</button><div class="g">
+<label>Company / organization name &amp; address<input name="e_org" value="{{ e.get('e_org','') }}"></label>
+<label>Designation<input name="e_desig" value="{{ e.get('e_desig','') }}"></label>
+<label>From date<input type="date" name="e_from" value="{{ e.get('e_from','') }}"></label>
+<label>To date<input type="date" name="e_to" value="{{ e.get('e_to','') }}"></label>
+<label>Salary per month<input name="e_sal" value="{{ e.get('e_sal','') }}"></label>
+<label>Nature of work<input name="e_work" value="{{ e.get('e_work','') }}"></label></div></div>{% endmacro %}
+{% block body %}
+<div class="hero"><h2>Application Form</h2><p>Fields marked <b class="star">*</b> are mandatory. Keep your documents ready — photograph and signature must be JPG or PNG only; other documents may be JPG, PNG or PDF. Maximum 2 MB per file.</p></div>
+<form method="post" action="{{ url_for('apply') }}" enctype="multipart/form-data">
+<input type="hidden" name="_csrf" value="{{ csrf }}">
+
+<div class="card"><h2><span class="n">1</span>Post applied for</h2><div class="g">
+<label class="req"><span>Post code</span><input name="post_code" required maxlength="30" placeholder="e.g. as given in the advertisement" value="{{ f.get('post_code','') }}"><small class="hint">Enter the code of the post you are applying for.</small></label></div></div>
+
+<div class="card"><h2><span class="n">2</span>Personal details</h2><div class="g">
+<label class="req"><span>Applicant's name</span><input name="name" required value="{{ f.get('name','') }}"></label>
+<label class="req"><span>Father's / guardian's / husband's name</span><input name="guardian" required value="{{ f.get('guardian','') }}"></label>
+<label class="req"><span>Date of birth</span><input type="date" name="dob" required value="{{ f.get('dob','') }}"></label>
+<label class="req"><span>Gender</span>{{ sel('gender', ['Male','Female','Other'], f) }}</label>
+<label class="req"><span>Category</span>{{ sel('category', CATEGORIES, f) }}</label>
+<label class="req"><span>Marital status</span>{{ sel('marital', ['Single','Married','Other'], f) }}</label>
+<label class="req"><span>Mobile no.</span><input name="mobile" required pattern="\d{10}" maxlength="10" inputmode="numeric" placeholder="10-digit number" value="{{ f.get('mobile','') }}"></label>
+<label class="req"><span>Email id</span><input type="email" name="email" required value="{{ f.get('email','') }}"></label>
+<label class="req"><span>Nationality</span><select name="nationality" required><option value="">Select…</option>{% for x in COUNTRIES %}<option{% if f.get('nationality')==x %} selected{% endif %}>{{ x }}</option>{% if loop.first %}<option disabled>──────────</option>{% endif %}{% endfor %}</select></label></div></div>
+
+{{ addr('c','Correspondence address', 3) }}{{ addr('p','Permanent address', 4) }}
+
+<div class="card"><h2><span class="n">5</span>Qualifications</h2><div id="quals">{% for q in qrows %}{{ qrow(q) }}{% endfor %}</div>
+<button type="button" class="btn s add" onclick="add('quals','qt')">＋ Add qualification</button></div>
+
+<div class="card"><h2><span class="n">6</span>Experience <span class="opt">optional</span></h2><div id="exps">{% for e in erows %}{{ erow(e) }}{% endfor %}</div>
+<button type="button" class="btn s add" onclick="add('exps','et')">＋ Add experience</button></div>
+
+<div class="card important"><h2><span class="n">7</span>Application fee payment <span class="tag">Important</span></h2>
+<p class="note">Please upload the payment receipt of the application fee. A screenshot of the successful transaction (showing the amount, date and transaction ID) is accepted. The form cannot be submitted without it.</p>
+<label class="req"><span>Please upload the payment receipt of the application fee</span><input type="file" name="payment" required accept="image/jpeg,image/png,application/pdf"><small class="hint">JPG, PNG or PDF · max 2 MB</small></label></div>
+
+<div class="card"><h2><span class="n">8</span>Documents</h2><div class="g">
+{% for k,(l,r,img) in DOCS.items() %}{% if k == 'other' %}<div><label>{{ l }}<input type="file" name="other" accept="image/jpeg,image/png,application/pdf"><small class="hint">JPG, PNG or PDF · max 2 MB each · up to 5 files</small></label>
+<div id="others"></div><button type="button" class="btn s add" onclick="addOther()">＋ Add more</button></div>
+{% elif k != 'payment' %}<label{% if r %} class="req"{% endif %}><span>{{ l }}</span><input type="file" name="{{ k }}" accept="{{ 'image/jpeg,image/png' if img else 'image/jpeg,image/png,application/pdf' }}"{% if r %} required{% endif %}><small class="hint">{% if img %}<b>JPG or PNG only</b>{% else %}JPG, PNG or PDF{% endif %} · max 2 MB</small></label>{% endif %}{% endfor %}</div></div>
+
+<div class="card"><h2><span class="n">9</span>Declaration</h2>
+<div class="decl">{{ DECLARATION }}</div>
+<label class="check req-check"><input type="checkbox" name="declaration" id="decl" required> I have read and agree to the above declaration. <b class="star">*</b></label>
+<button class="btn p big" id="submitBtn" disabled>Submit application</button>
+<small class="hint">The application can be submitted only after accepting the declaration.</small></div></form>
+
+<template id="qt">{{ qrow({}) }}</template><template id="et">{{ erow({}) }}</template>
+<script>
+function syncStream(sel){const s=sel.closest('.entry').querySelector('[name=q_stream]'),lb=s.closest('label');
+if(sel.value==='10th'){s.readOnly=true;s.required=false;s.value='Not applicable';s.classList.add('na');lb.classList.remove('req')}
+else{if(s.readOnly)s.value='';s.readOnly=false;s.required=true;s.classList.remove('na');lb.classList.add('req')}}
+function add(box,t){const b=document.getElementById(box);b.append(document.getElementById(t).content.cloneNode(true));
+if(box=='quals')syncStream(b.lastElementChild.querySelector('[name=q_level]'))}
+document.querySelectorAll('#quals [name=q_level]').forEach(syncStream);
+function addOther(){const b=document.getElementById('others');if(b.children.length>=4){alert('Maximum 5 other documents.');return}
+const d=document.createElement('div');d.className='row';
+d.innerHTML='<input type="file" name="other" accept="image/jpeg,image/png,application/pdf"><button type="button" class="btn s" onclick="this.parentNode.remove()">✕</button>';b.append(d)}
+document.getElementById('same').onchange=e=>{if(e.target.checked)['house','area','city','pin','state'].forEach(k=>document.querySelector(`[name=p_${k}]`).value=document.querySelector(`[name=c_${k}]`).value)}
+document.addEventListener('change',e=>{const i=e.target;if(i.type=='file'&&i.files[0]&&i.files[0].size>2*1024*1024){alert(i.files[0].name+' is larger than 2 MB. Please choose a smaller file.');i.value=''}})
+var dc=document.getElementById('decl'),sb=document.getElementById('submitBtn');
+function syncSubmit(){sb.disabled=!dc.checked}dc.addEventListener('change',syncSubmit);syncSubmit();
+</script>{% endblock %}

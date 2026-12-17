@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Admin · {{ ORG }}{% endblock %}{% block body %}
+<div class="stats"><div><b>{{ counts.values()|sum }}</b>Total</div>{% for s in STATUSES %}<div><b>{{ counts.get(s,0) }}</b>{{ s }}</div>{% endfor %}</div>
+<form class="card row" method="get"><input name="q" placeholder="Search name, email, mobile, ref" value="{{ args.get('q','') }}">
+<select name="status"><option value="">All statuses</option>{% for s in STATUSES %}<option{% if args.get('status')==s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="category"><option value="">All categories</option>{% for c in CATEGORIES %}<option{% if args.get('category')==c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<button class="btn p">Filter</button><a class="btn" href="{{ url_for('export', **args) }}">Export CSV</a></form>
+<div class="card tw"><table><tr><th>Ref<th>Post<th>Name<th>Category<th>Mobile<th>Submitted<th>Status<th></tr>
+{% for a in apps %}<tr><td>{{ a.ref }}<td>{{ a.post_code }}<td>{{ a.name }}<td>{{ a.category }}<td>{{ a.mobile }}<td>{{ a.submitted_at[:10] }}<td><span class="b {{ a.status }}">{{ a.status }}</span><td><a class="btn s" href="{{ url_for('detail', aid=a.id) }}">View</a></tr>
+{% else %}<tr><td colspan="8">No applications found.</tr>{% endfor %}</table></div>{% endblock %}
